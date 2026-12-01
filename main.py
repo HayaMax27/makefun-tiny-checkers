@@ -1,6 +1,6 @@
 import os,json
 from urllib.request import urlopen
-M=100000;KV=175;NODES=8000;D=((1,-1),(1,1),(-1,-1),(-1,1));U=os.environ['MAKEFUN_ENV_URL']
+M=100000;KV=175;NODES=16000;D=((1,-1),(1,1),(-1,-1),(-1,1));U=os.environ['MAKEFUN_ENV_URL']
 ST=[];JU=[];MP=[];KP=[];NM=[];t=lambda a,b:a*4+b//2 if 0<=a<8 and 0<=b<8 else -1
 for q in range(32):
  r=q//4;f=(q&3)*2+(r&1)
