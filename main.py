@@ -1,10 +1,10 @@
 import os,json
-from urllib.request import urlopen
+import urllib.request as u
 M=100000;KV=175;NODES=16000;D=((1,-1),(1,1),(-1,-1),(-1,1));U=os.environ['MAKEFUN_ENV_URL']
 ST=[];JU=[];MP=[];KP=[];NM=[];t=lambda a,b:a*4+b//2 if 0<=a<8 and 0<=b<8 else -1
 for q in range(32):
  r=q//4;f=(q&3)*2+(r&1)
- MP.append([0,0,2,4,7,11,16,0][r]+3*(1<r<6)*(1<f<6)-(f%7==0)+4*(r==0)*(2*(f in(2,6))+(f==4)))
+ MP.append([0,0,2,4,7,11,16,0][r]+3*(1<r<6)*(1<f<6)-(f%7==0)+(r==0)*[0,0,8,0,4,0,8,0][f])
  KP.append(3*(min(f,7-f)+min(r,7-r))-6);NM.append(chr(97+f)+str(r+1))
  ST.append([t(r+dr,f+df) for dr,df in D]);JU.append([t(r+2*dr,f+2*df) for dr,df in D])
 PP=[MP,KP];CR=[0xF0000000,15]
@@ -68,7 +68,7 @@ def srch(B,W,K,s,qu,gp,dep,al,be,pl):
  for i in range(len(mv)):
   c=mv[i];t=cp[i]
   if c==ttm:v=6<<30
-  elif t:v=5<<30+t.bit_count()*8+(c>>10&1)
+  elif t:v=5<<30+(t.bit_count()*4+(t&K).bit_count())*2+(c>>10&1)
   elif c>>10&1:v=4<<30
   else:v=HI[s*1024+(c&1023)]
   o.append((-v,i))
@@ -86,7 +86,7 @@ def srch(B,W,K,s,qu,gp,dep,al,be,pl):
  sc=best
  if sc>M-1000:sc+=pl
  elif sc<-M+1000:sc-=pl
- TT[key]=(dep,3 if best<=a0 else 2 if best>=be else 1,sc,bm)
+ TT[key]=(dep,1+2*(best<=a0)+(best>=be),sc,bm)
  if len(TT)>300000:TT.clear()
  return best
 def choose(B,W,K,s,qu,gp):
@@ -103,7 +103,6 @@ def choose(B,W,K,s,qu,gp):
      sc[i]=-srch(B2,W2,K2,1-s,q2,gp+1,d-1,-M-1,-al,1)
      if sc[i]>al:al=sc[i]
     od.sort(key=sc.__getitem__,reverse=True);bi=od[0]
-    if sc[bi]>=M-200:break
    except AB:break
  p=pa[bi]
  return p if type(p) is tuple else (p&31,p>>5&31)
@@ -113,7 +112,7 @@ def parse(p):
  return f('bB'),f('wW'),f('BW'),s=='w',int(q)
 def post(p,o):
  for _ in range(3):
-  try:return json.loads(urlopen(U+p,json.dumps(o).encode()).read())
+  try:return json.loads(u.urlopen(U+p,json.dumps(o).encode()).read())
   except Exception:pass
  1/0
 def main():
